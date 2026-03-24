@@ -1,0 +1,45 @@
+services:
+  backend:
+    container_name: block-explorer-backend
+    build:
+      context: .
+      target: development
+    volumes:
+      - .:/usr/src/app
+      - block-explorer-backend-node-modules:/usr/src/app/node_modules
+    ports:
+      - ${APP_PORT}:${APP_PORT}
+      - 9229:9229
+    command: ["/bin/sh", "./docker/dev.command.sh"]
+    env_file:
+      - .env
+    depends_on:
+      - postgres
+  postgres:
+    container_name: block-explorer-backend-postgres
+    image: postgres:12.2
+    environment:
+      TZ: GMT
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_DATABASE_NAME}
+      PG_DATA: /var/lib/postgresql/data
+    ports:
+      - 5432:5432
+    volumes:
+      - block-explorer-backend-postgres-data:/var/lib/postgresql/data
+  redis:
+    container_name: block-explorer-backend-redis
+    image: redis:6.2
+    restart: always
+    ports:
+      - 6379:6379
+    command: ["redis-server", "--appendonly", "yes"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    volumes:
+      - block-explorer-backend-redis-volume:/data
+volumes:
+  block-explorer-backend-postgres-data:
+  block-explorer-backend-node-modules:
+  block-explorer-backend-redis-volume:
